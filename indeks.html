@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI IPS: Kegiatan Ekonomi - Interactive Flat Panel Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: radial-gradient(circle, #f0fdf4 0%, #dcfce7 100%);
+            touch-action: manipulation;
+        }
+
+        .font-fredoka {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Khusus IFP: Efek Active & Touch Feedback agar terasa taktil */
+        .ifp-btn {
+            transition: all 0.1s ease;
+        }
+        .ifp-btn:active {
+            transform: scale(0.95);
+            filter: brightness(0.9);
+        }
+
+        /* Animasi Kustom */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Sembunyikan scrollbar untuk pengalaman fullscreen kiosk */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden select-none flex flex-col text-slate-800">
+
+    <!-- HEADER / NAVIGATION BAR (Tetap di Atas) -->
+    <header class="bg-emerald-600 text-white px-6 py-4 shadow-lg flex justify-between items-center z-10">
+        <div class="flex items-center gap-3">
+            <div class="bg-white text-emerald-600 p-2 rounded-xl shadow-inner">
+                <i data-lucide="graduation-cap" class="w-8 h-8"></i>
+            </div>
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold font-fredoka tracking-wide">MPI IPS KELAS VII</h1>
+                <p class="text-xs text-emerald-100 font-medium">Topik: Kegiatan Ekonomi Manusia</p>
+            </div>
+        </div>
+
+        <!-- Indikator Skor & Progress Global -->
+        <div class="flex items-center gap-6">
+            <div class="bg-emerald-700 px-4 py-2 rounded-full flex items-center gap-2 border border-emerald-500/30">
+                <i data-lucide="award" class="w-5 h-5 text-yellow-300"></i>
+                <span class="font-bold text-sm md:text-base">Skor: <span id="global-score">0</span></span>
+            </div>
+            <button onclick="toggleMute()" id="mute-btn" class="ifp-btn bg-emerald-700 hover:bg-emerald-800 p-3 rounded-full text-white">
+                <i data-lucide="volume-2" id="mute-icon" class="w-6 h-6"></i>
+            </button>
+            <button onclick="showScreen('dashboard')" class="ifp-btn bg-white text-emerald-700 hover:bg-emerald-50 font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-1 shadow">
+                <i data-lucide="home" class="w-4 h-4"></i> Beranda
+            </button>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA (Viewport Fleksibel untuk IFP) -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-6 pb-24 relative">
+
+        <!-- ================= SCREEN 1: DASHBOARD / BERANDA ================= -->
+        <section id="screen-dashboard" class="screen-view max-w-6xl mx-auto h-full flex flex-col justify-between">
+            
+            <!-- Sambutan & Pengantar Visual -->
+            <div class="text-center my-4">
+                <h2 class="text-3xl md:text-5xl font-extrabold text-emerald-800 font-fredoka leading-tight animate-float">
+                    Petualangan Agen Ekonomi!
+                </h2>
+                <p class="text-base md:text-lg text-emerald-700 max-w-2xl mx-auto mt-2 font-medium">
+                    Jadilah agen sukses dengan memahami bagaimana barang diproduksi, disalurkan melalui jalur distribusi, dan dikonsumsi secara cerdas!
+                </p>
+            </div>
+
+            <!-- Panel 3 Jalur Petualangan (Besar, Mudah Ditekan di IFP) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-6">
+                <!-- Level 1: Produksi -->
+                <div onclick="startLevel(1)" class="ifp-btn bg-white border-4 border-amber-400 hover:border-amber-500 rounded-3xl p-6 shadow-xl cursor-pointer flex flex-col justify-between items-center text-center relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 bg-amber-400 text-amber-950 font-bold px-4 py-1 rounded-bl-2xl text-xs">
+                        LEVEL 1
+                    </div>
+                    <div class="w-20 h-20 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i data-lucide="factory" class="w-12 h-12"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-800 font-fredoka">Misi Produksi</h3>
+                        <p class="text-sm text-slate-500 mt-2">Bantu Pabrik Sepatu mengolah bahan mentah menjadi barang jadi bernilai tinggi!</p>
+                    </div>
+                    <div class="mt-6 w-full">
+                        <span id="badge-lvl1" class="inline-block bg-slate-100 text-slate-500 text-xs font-bold px-3 py-1.5 rounded-full uppercase">Belum Mulai</span>
+                    </div>
+                </div>
+
+                <!-- Level 2: Distribusi -->
+                <div id="btn-lvl2" onclick="startLevel(2)" class="ifp-btn bg-white border-4 border-blue-400 hover:border-blue-500 rounded-3xl p-6 shadow-xl cursor-pointer flex flex-col justify-between items-center text-center relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 bg-blue-400 text-blue-950 font-bold px-4 py-1 rounded-bl-2xl text-xs">
+                        LEVEL 2
+                    </div>
+                    <div class="w-20 h-20 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i data-lucide="truck" class="w-12 h-12"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-800 font-fredoka">Misi Distribusi</h3>
+                        <p class="text-sm text-slate-500 mt-2">Salurkan sepatu hasil produksi melewati rintangan menuju ke toko-toko retail!</p>
+                    </div>
+                    <div class="mt-6 w-full">
+                        <span id="badge-lvl2" class="inline-block bg-slate-100 text-slate-500 text-xs font-bold px-3 py-1.5 rounded-full uppercase">Terkunci</span>
+                    </div>
+                </div>
+
+                <!-- Level 3: Konsumsi -->
+                <div id="btn-lvl3" onclick="startLevel(3)" class="ifp-btn bg-white border-4 border-rose-400 hover:border-rose-500 rounded-3xl p-6 shadow-xl cursor-pointer flex flex-col justify-between items-center text-center relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 bg-rose-400 text-rose-950 font-bold px-4 py-1 rounded-bl-2xl text-xs">
+                        LEVEL 3 (HOTS)
+                    </div>
+                    <div class="w-20 h-20 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i data-lucide="shopping-cart" class="w-12 h-12"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-800 font-fredoka">Misi Konsumsi</h3>
+                        <p class="text-sm text-slate-500 mt-2">Atur anggaran belanja sekolah secara bijak dan hindari sifat konsumtif berlebihan!</p>
+                    </div>
+                    <div class="mt-6 w-full">
+                        <span id="badge-lvl3" class="inline-block bg-slate-100 text-slate-500 text-xs font-bold px-3 py-1.5 rounded-full uppercase">Terkunci</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Tambahan: Edukasi & Asesmen Sumatif -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center my-4">
+                <button onclick="showScreen('materi')" class="ifp-btn bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border-2 border-emerald-300 font-bold px-8 py-4 rounded-2xl flex items-center gap-2 text-lg shadow-md w-full sm:w-auto justify-center">
+                    <i data-lucide="book-open" class="w-6 h-6"></i> Ensiklopedia Kegiatan Ekonomi
+                </button>
+                <button id="btn-go-asesmen" onclick="showScreen('asesmen')" class="ifp-btn bg-amber-500 hover:bg-amber-600 text-white font-bold px-8 py-4 rounded-2xl flex items-center gap-2 text-lg shadow-lg w-full sm:w-auto justify-center animate-pulse">
+                    <i data-lucide="clipboard-check" class="w-6 h-6"></i> Evaluasi Sumatif Kelas
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ================= SCREEN 2: ENSIKLOPEDIA MATERI ================= -->
+        <section id="screen-materi" class="screen-view hidden max-w-5xl mx-auto bg-white rounded-3xl p-6 md:p-8 shadow-2xl border-4 border-emerald-400">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-extrabold text-emerald-800 font-fredoka flex items-center gap-2">
+                    <i data-lucide="book-open" class="w-8 h-8"></i> Ensiklopedia Belajar
+                </h2>
+                <button onclick="showScreen('dashboard')" class="ifp-btn bg-rose-500 hover:bg-rose-600 text-white font-bold p-3 rounded-full shadow">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Tab Menu Materi -->
+            <div class="grid grid-cols-3 gap-2 md:gap-4 mb-6">
+                <button onclick="switchMateriTab('produksi')" id="tab-produksi" class="materi-tab-btn ifp-btn py-3 px-2 md:px-4 rounded-xl font-bold text-center border-b-4 border-amber-500 bg-amber-100 text-amber-900 flex flex-col md:flex-row items-center justify-center gap-2">
+                    <i data-lucide="factory" class="w-5 h-5"></i> <span>Produksi</span>
+                </button>
+                <button onclick="switchMateriTab('distribusi')" id="tab-distribusi" class="materi-tab-btn ifp-btn py-3 px-2 md:px-4 rounded-xl font-bold text-center border-b-4 border-slate-300 bg-slate-100 text-slate-700 flex flex-col md:flex-row items-center justify-center gap-2">
+                    <i data-lucide="truck" class="w-5 h-5"></i> <span>Distribusi</span>
+                </button>
+                <button onclick="switchMateriTab('konsumsi')" id="tab-konsumsi" class="materi-tab-btn ifp-btn py-3 px-2 md:px-4 rounded-xl font-bold text-center border-b-4 border-slate-300 bg-slate-100 text-slate-700 flex flex-col md:flex-row items-center justify-center gap-2">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i> <span>Konsumsi</span>
+                </button>
+            </div>
+
+            <!-- Konten Dinamis Materi -->
+            <div id="materi-content" class="bg-slate-50 p-6 rounded-2xl border border-slate-200 min-h-[300px]">
+                <!-- Load default Produksi -->
+                <div class="space-y-4 animate-fade-in">
+                    <h3 class="text-2xl font-bold text-amber-700">1. Kegiatan Produksi</h3>
+                    <p class="text-lg leading-relaxed text-slate-700">
+                        <strong>Produksi</strong> adalah kegiatan menghasilkan barang/jasa atau menambah nilai guna suatu barang/jasa untuk memenuhi kebutuhan manusia. 
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-amber-500">
+                            <h4 class="font-bold text-amber-800 flex items-center gap-2"><i data-lucide="package"></i> Nilai Guna Barang (Utility):</h4>
+                            <ul class="list-disc list-inside mt-2 text-slate-600 text-sm space-y-1">
+                                <li><strong>Form Utility:</strong> Nilai bertambah jika bentuk diubah (Kayu &rarr; Meja)</li>
+                                <li><strong>Place Utility:</strong> Nilai bertambah di tempat yang tepat (Pasir di sungai &rarr; Bangunan)</li>
+                                <li><strong>Time Utility:</strong> Nilai bertambah pada waktu tepat (Payung saat hujan)</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-amber-500">
+                            <h4 class="font-bold text-amber-800 flex items-center gap-2"><i data-lucide="users"></i> Faktor-faktor Produksi:</h4>
+                            <ul class="list-disc list-inside mt-2 text-slate-600 text-sm space-y-1">
+                                <li>Faktor Alam (Tanah, Air, Hutan)</li>
+                                <li>Faktor Tenaga Kerja (Pekerja)</li>
+                                <li>Faktor Modal (Mesin, Uang)</li>
+                                <li>Faktor Kewirausahaan (Keahlian mengelola)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= SCREEN 3: LEVEL 1 (PRODUKSI SIMULASI) ================= -->
+        <section id="screen-level1" class="screen-view hidden max-w-4xl mx-auto bg-white rounded-3xl p-6 md:p-8 shadow-2xl border-4 border-amber-400 h-full flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between items-center border-b pb-4 mb-4">
+                    <div>
+                        <span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs font-bold">TINGKAT 1: PRODUKSI</span>
+                        <h2 class="text-2xl font-bold text-slate-800 font-fredoka mt-1">Alur Rantai Nilai Guna Kulit Sapi</h2>
+                    </div>
+                    <button onclick="showScreen('dashboard')" class="ifp-btn bg-slate-200 text-slate-700 hover:bg-slate-300 px-4 py-2 rounded-xl text-sm font-bold">
+                        Keluar Misi
+                    </button>
+                </div>
+                
+                <p class="text-slate-600 text-sm mb-6">
+                    <strong>Tantangan:</strong> Urutkan tahapan pembuatan sepatu dari bahan mentah hingga menjadi barang siap pakai dengan menggeser/mengetuk tombol langkah yang tepat secara runtut!
+                </p>
+
+                <!-- Area Urutan (Dropzones) -->
+                <div class="grid grid-cols-4 gap-2 md:gap-4 mb-6">
+                    <div class="step-placeholder border-3 border-dashed border-amber-300 rounded-2xl p-4 flex flex-col items-center justify-center min-h-[120px] bg-amber-50/50" data-step="1">
+                        <span class="text-xs font-bold text-amber-600 mb-2">TAHAP 1 (Mentah)</span>
+                        <div id="slot-1" class="w-full text-center text-sm font-bold text-slate-400 italic">Kosong</div>
+                    </div>
+                    <div class="step-placeholder border-3 border-dashed border-amber-300 rounded-2xl p-4 flex flex-col items-center justify-center min-h-[120px] bg-amber-50/50" data-step="2">
+                        <span class="text-xs font-bold text-amber-600 mb-2">TAHAP 2 (Setengah Jadi)</span>
+                        <div id="slot-2" class="w-full text-center text-sm font-bold text-slate-400 italic">Kosong</div>
+                    </div>
+                    <div class="step-placeholder border-3 border-dashed border-amber-300 rounded-2xl p-4 flex flex-col items-center justify-center min-h-[120px] bg-amber-50/50" data-step="3">
+                        <span class="text-xs font-bold text-amber-600 mb-2">TAHAP 3 (Proses Desain)</span>
+                        <div id="slot-3" class="w-full text-center text-sm font-bold text-slate-400 italic">Kosong</div>
+                    </div>
+                    <div class="step-placeholder border-3 border-dashed border-amber-300 rounded-2xl p-4 flex flex-col items-center justify-center min-h-[120px] bg-amber-50/50" data-step="4">
+                        <span class="text-xs font-bold text-amber-600 mb-2">TAHAP 4 (Barang Jadi)</span>
+                        <div id="slot-4" class="w-full text-center text-sm font-bold text-slate-400 italic">Kosong</div>
+                    </div>
+                </div>
+
+                <!-- Pilihan Kartu Berantakan -->
+                <div id="lvl1-options" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <!-- Dinamis Diisi JS -->
+                </div>
+            </div>
+
+            <!-- Panel Tombol Aksi Bawah -->
+            <div class="flex justify-between items-center border-t pt-4">
+                <button onclick="resetLevel1()" class="ifp-btn bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-6 py-3 rounded-xl">
+                    Mulai Ulang Alur
+                </button>
+                <button onclick="verifyLevel1()" class="ifp-btn bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-4 rounded-2xl shadow-lg flex items-center gap-2">
+                    Verifikasi Hasil <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ================= SCREEN 4: LEVEL 2 (DISTRIBUSI LOGISTIK) ================= -->
+        <section id="screen-level2" class="screen-view hidden max-w-4xl mx-auto bg-white rounded-3xl p-6 md:p-8 shadow-2xl border-4 border-blue-400 h-full flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between items-center border-b pb-4 mb-4">
+                    <div>
+                        <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-bold">TINGKAT 2: DISTRIBUSI</span>
+                        <h2 class="text-2xl font-bold text-slate-800 font-fredoka mt-1">Sistem Distribusi Logistik</h2>
+                    </div>
+                    <button onclick="showScreen('dashboard')" class="ifp-btn bg-slate-200 text-slate-700 hover:bg-slate-300 px-4 py-2 rounded-xl text-sm font-bold">
+                        Keluar Misi
+                    </button>
+                </div>
+
+                <p class="text-slate-600 text-sm mb-4">
+                    <strong>Tantangan Distribusi:</strong> Pabrik ingin mengirimkan sepatu ke Toko Utama. Pilih jenis distribusi dan rute yang paling tepat berdasarkan kasus yang ada!
+                </p>
+
+                <div class="bg-blue-50 p-4 rounded-2xl mb-6 border border-blue-200">
+                    <h3 class="font-bold text-blue-900 text-lg">Kasus Kiriman Hari Ini:</h3>
+                    <p class="text-slate-700 text-base mt-1" id="distribution-scenario">
+                        "Pabrik sepatu ingin mengirimkan 500 pasang sepatu ke agen besar yang terletak di luar pulau secepat mungkin dengan biaya efisien agar tidak merusak tekstur sepatu kulit akibat kelembaban."
+                    </p>
+                </div>
+
+                <!-- Opsi Jawaban (Skala Besar untuk Sentuhan IFP) -->
+                <div class="space-y-3" id="distribution-options">
+                    <!-- Diisi Dinamis oleh JS -->
+                </div>
+            </div>
+
+            <div class="flex justify-end mt-4">
+                <button onclick="verifyLevel2()" class="ifp-btn bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-4 rounded-xl shadow-md">
+                    Kirim Armada Logistik
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ================= SCREEN 5: LEVEL 3 (KONSUMSI - SMART BUYER HOTS) ================= -->
+        <section id="screen-level3" class="screen-view hidden max-w-4xl mx-auto bg-white rounded-3xl p-6 md:p-8 shadow-2xl border-4 border-rose-400 h-full flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between items-center border-b pb-4 mb-4">
+                    <div>
+                        <span class="bg-rose-100 text-rose-800 px-3 py-1 rounded-full text-xs font-bold">TINGKAT 3 (HOTS): KONSUMSI</span>
+                        <h2 class="text-2xl font-bold text-slate-800 font-fredoka mt-1">Smart Budgeting: Kebutuhan vs Keinginan</h2>
+                    </div>
+                    <button onclick="showScreen('dashboard')" class="ifp-btn bg-slate-200 text-slate-700 hover:bg-slate-300 px-4 py-2 rounded-xl text-sm font-bold">
+                        Keluar Misi
+                    </button>
+                </div>
+
+                <p class="text-slate-600 text-sm mb-4">
+                    <strong>Tantangan HOTS:</strong> Anda memiliki sisa uang jajan bulanan sebesar <strong>Rp100.000</strong>. Anda harus memilih barang belanjaan berikut dengan mendahulukan <strong>Kebutuhan Primer/Sekunder</strong> sebelum memenuhi <strong>Keinginan Tersier</strong>. Pastikan total belanja tidak melampaui anggaran dan prioritaskan fungsi utama!
+                </p>
+
+                <!-- Anggaran Stat & Bar -->
+                <div class="grid grid-cols-2 gap-4 mb-4 bg-rose-50 p-4 rounded-2xl border border-rose-200">
+                    <div>
+                        <p class="text-xs text-rose-700 font-bold uppercase">Anggaran Tersedia</p>
+                        <p class="text-xl font-bold text-slate-800" id="current-budget">Rp100.000</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-rose-700 font-bold uppercase">Total Belanja</p>
+                        <p class="text-xl font-bold text-emerald-700" id="current-expense">Rp0</p>
+                    </div>
+                </div>
+
+                <!-- Daftar Belanja Belanja -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="shopping-items-container">
+                    <!-- Dinamis diisi JS -->
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center mt-6 border-t pt-4">
+                <button onclick="resetLevel3()" class="ifp-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl font-bold text-sm">
+                    Reset Keranjang
+                </button>
+                <button onclick="verifyLevel3()" class="ifp-btn bg-rose-600 hover:bg-rose-700 text-white font-bold px-8 py-4 rounded-2xl shadow-lg flex items-center gap-2">
+                    Selesaikan Belanja <i data-lucide="check-circle" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ================= SCREEN 6: ASESMEN SUMATIF & CETAK ================= -->
+        <section id="screen-asesmen" class="screen-view hidden max-w-4xl mx-auto bg-white rounded-3xl p-6 md:p-8 shadow-2xl border-4 border-emerald-500">
+            <div class="flex justify-between items-center mb-4 border-b pb-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-emerald-800 font-fredoka flex items-center gap-2">
+                        <i data-lucide="file-spreadsheet" class="w-8 h-8 text-emerald-600"></i> Evaluasi Akhir Sumatif Kelas
+                    </h2>
+                    <p class="text-xs text-slate-500">Uji pemahaman komprehensif setelah petualangan</p>
+                </div>
+                <button onclick="showScreen('dashboard')" class="ifp-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-bold">
+                    Kembali
+                </button>
+            </div>
+
+            <!-- Input Identitas Siswa -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Nama Siswa / Kelompok</label>
+                    <input type="text" id="student-name" placeholder="Ketik nama di sini..." class="w-full bg-white border-2 border-slate-300 focus:border-emerald-500 rounded-xl px-4 py-3 text-base outline-none font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Kelas / No. Absen</label>
+                    <input type="text" id="student-class" placeholder="Contoh: VII-A / 12" class="w-full bg-white border-2 border-slate-300 focus:border-emerald-500 rounded-xl px-4 py-3 text-base outline-none font-bold">
+                </div>
+            </div>
+
+            <!-- Pertanyaan Kuis Asesmen -->
+            <div class="space-y-6" id="assessment-quiz-container">
+                <!-- Diisi Dinamis oleh JS -->
+            </div>
+
+            <!-- Tombol Submit & Hasil Cetak -->
+            <div class="mt-8 pt-6 border-t flex flex-col md:flex-row justify-between items-center gap-4">
+                <button id="btn-submit-test" onclick="gradeAssessment()" class="ifp-btn bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-4 rounded-2xl text-lg shadow-lg w-full md:w-auto">
+                    Kirim & Hitung Skor Akhir
+                </button>
+                
+                <div id="result-report-card" class="hidden flex-1 bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 w-full flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <div>
+                        <p class="text-xs font-bold text-amber-800">Skor Kelulusan Kriteria Ketercapaian (KKTP):</p>
+                        <h4 class="text-2xl font-black text-slate-800" id="final-score-display">SKOR: 0 / 100</h4>
+                    </div>
+                    <button onclick="printReportCard()" class="ifp-btn bg-amber-500 hover:bg-amber-600 text-white font-bold px-6 py-3 rounded-xl flex items-center gap-2 shadow">
+                        <i data-lucide="printer" class="w-5 h-5"></i> Cetak Hasil Evaluasi
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER STATUS BAR (Menunjukkan Status Pengaktifan Fitur) -->
+    <footer class="fixed bottom-0 left-0 right-0 bg-slate-900 text-slate-300 px-6 py-3 text-xs md:text-sm flex flex-wrap justify-between items-center gap-2 border-t border-slate-800 z-10">
+        <div class="flex items-center gap-4">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-emerald-500 rounded-full inline-block"></span> Web Audio Engine Aktif</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-blue-500 rounded-full inline-block"></span> IFP Mode Sentuh Besar</span>
+        </div>
+        <p class="text-slate-500 font-medium">&copy; 2026 MPI IPS Kelas 7 - Dirancang untuk Pembelajaran Kolaboratif</p>
+    </footer>
+
+    <!-- MODAL POPUP UNTUK DIALOG DAN MAKLUMAT -->
+    <div id="custom-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl border-4 text-center transform scale-95 transition-transform" id="modal-container">
+            <div id="modal-icon-wrapper" class="w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4">
+                <i id="modal-icon" data-lucide="info" class="w-12 h-12"></i>
+            </div>
+            <h3 id="modal-title" class="text-2xl font-extrabold font-fredoka text-slate-800">Pemberitahuan</h3>
+            <p id="modal-desc" class="text-slate-600 mt-2 text-base leading-relaxed"></p>
+            <div class="mt-6 flex justify-center gap-3">
+                <button id="modal-btn-primary" onclick="closeModal()" class="ifp-btn px-6 py-3 font-bold rounded-xl text-white shadow-md bg-emerald-600 hover:bg-emerald-700 w-full">
+                    Oke, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUDIO ENGINE & WEB LOGIC SCRIPT -->
+    <script>
+        // --- DATA STATE APLIKASI ---
+        let appState = {
+            score: 0,
+            isMuted: false,
+            levelProgress: {
+                level1: false, // true jika sudah lulus
+                level2: false,
+                level3: false
+            }
+        };
+
+        // --- WEB AUDIO API SYNTHESIZER ---
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSynthSound(type) {
+            if (appState.isMuted) return;
+            initAudio();
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.exponentialRampToValueAtTime(150, now + 0.1);
+                gainNode.gain.setValueAtTime(0.3, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } 
+            else if (type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } 
+            else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(90, now + 0.3);
+                gainNode.gain.setValueAtTime(0.3, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+            else if (type === 'success') {
+                // Arpeggio kemenangan yang megah
+                const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    const noteOsc = audioCtx.createOscillator();
+                    const noteGain = audioCtx.createGain();
+                    noteOsc.connect(noteGain);
+                    noteGain.connect(audioCtx.destination);
+                    noteOsc.type = 'triangle';
+                    noteOsc.frequency.setValueAtTime(freq, now + (idx * 0.1));
+                    noteGain.gain.setValueAtTime(0.15, now + (idx * 0.1));
+                    noteGain.gain.exponentialRampToValueAtTime(0.01, now + (idx * 0.1) + 0.3);
+                    noteOsc.start(now + (idx * 0.1));
+                    noteOsc.stop(now + (idx * 0.1) + 0.3);
+                });
+            }
+        }
+
+        function toggleMute() {
+            appState.isMuted = !appState.isMuted;
+            const btn = document.getElementById('mute-btn');
+            const icon = document.getElementById('mute-icon');
+            if (appState.isMuted) {
+                icon.setAttribute('data-lucide', 'volume-x');
+                btn.classList.replace('bg-emerald-700', 'bg-rose-700');
+            } else {
+                icon.setAttribute('data-lucide', 'volume-2');
+                btn.classList.replace('bg-rose-700', 'bg-emerald-700');
+                playSynthSound('click');
+            }
+            lucide.createIcons();
+        }
+
+        // --- CORE NAVIGATION ---
+        function showScreen(screenId) {
+            playSynthSound('click');
+            document.querySelectorAll('.screen-view').forEach(s => s.classList.add('hidden'));
+            const activeScreen = document.getElementById(`screen-${screenId}`);
+            if (activeScreen) activeScreen.classList.remove('hidden');
+            
+            // Inisialisasi khusus saat beralih layar
+            if (screenId === 'dashboard') {
+                updateDashboardBadges();
+            }
+        }
+
+        // --- SISTEM MODAL KUSTOM (Aman dari pembatasan iframe/IFP) ---
+        function showModal(title, desc, status = 'info') {
+            const modal = document.getElementById('custom-modal');
+            const wrapper = document.getElementById('modal-icon-wrapper');
+            const icon = document.getElementById('modal-icon');
+            const modalTitle = document.getElementById('modal-title');
+            const modalDesc = document.getElementById('modal-desc');
+            const container = document.getElementById('modal-container');
+
+            modalTitle.innerText = title;
+            modalDesc.innerText = desc;
+
+            // Tema visual modal berdasarkan status
+            if (status === 'success') {
+                playSynthSound('success');
+                container.className = "bg-white rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl border-4 border-emerald-500 text-center";
+                wrapper.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4 bg-emerald-100 text-emerald-600";
+                icon.setAttribute('data-lucide', 'party-popper');
+            } else if (status === 'error') {
+                playSynthSound('wrong');
+                container.className = "bg-white rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl border-4 border-rose-500 text-center";
+                wrapper.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4 bg-rose-100 text-rose-600";
+                icon.setAttribute('data-lucide', 'shield-alert');
+            } else {
+                playSynthSound('click');
+                container.className = "bg-white rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl border-4 border-blue-500 text-center";
+                wrapper.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4 bg-blue-100 text-blue-600";
+                icon.setAttribute('data-lucide', 'info');
+            }
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            playSynthSound('click');
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+
+        // ================= KONTEN & SISTEM ENSIKLOPEDIA MATERI =================
+        const materiData = {
+            produksi: {
+                title: "1. Kegiatan Produksi",
+                color: "amber",
+                text: `
+                    <p class="text-lg leading-relaxed text-slate-700">
+                        <strong>Produksi</strong> adalah proses menghasilkan barang baru atau menambah guna dari suatu benda demi memuaskan keperluan hidup sehari-hari.
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div class="bg-white p-5 rounded-2xl border-l-4 border-amber-500 shadow-sm">
+                            <h4 class="font-bold text-amber-900 flex items-center gap-2"><i data-lucide="arrow-up-right"></i> Penambahan Guna (Utility)</h4>
+                            <p class="text-sm text-slate-600 mt-1">
+                                Sapi potong berharga murah di peternakan terpencil, namun kulitnya berubah menjadi bernilai sangat mahal setelah didesain menjadi sepatu kulit mewah di kota pabrik.
+                            </p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border-l-4 border-amber-500 shadow-sm">
+                            <h4 class="font-bold text-amber-900 flex items-center gap-2"><i data-lucide="layers"></i> Alur Industri</h4>
+                            <p class="text-sm text-slate-600 mt-1">
+                                Rantai produksi dimulai dari <strong>Bahan Mentah</strong> (kulit sapi mentah) &rarr; <strong>Bahan Setengah Jadi</strong> (kulit samakan/lembaran) &rarr; <strong>Proses Desain & Jahit</strong> &rarr; <strong>Barang Jadi</strong> (sepatu).
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            distribusi: {
+                title: "2. Kegiatan Distribusi",
+                color: "blue",
+                text: `
+                    <p class="text-lg leading-relaxed text-slate-700">
+                        <strong>Distribusi</strong> adalah kegiatan menyalurkan barang/jasa dari pihak produsen kepada pihak konsumen secara efektif dan efisien.
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                        <div class="bg-white p-4 rounded-xl border-t-4 border-blue-500 shadow-sm text-center">
+                            <span class="font-bold text-blue-900 text-base">Distribusi Langsung</span>
+                            <p class="text-xs text-slate-600 mt-2">Produsen langsung menjual ke konsumen tanpa perantara. Contoh: Petani menjual sayur di kebunnya sendiri.</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border-t-4 border-blue-500 shadow-sm text-center">
+                            <span class="font-bold text-blue-900 text-base">Distribusi Semi Langsung</span>
+                            <p class="text-xs text-slate-600 mt-2">Penyaluran lewat saluran/toko milik produsen sendiri. Contoh: Pabrik sepatu menjualnya di gerai resmi pabrik.</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border-t-4 border-blue-500 shadow-sm text-center">
+                            <span class="font-bold text-blue-900 text-base">Distribusi Tidak Langsung</span>
+                            <p class="text-xs text-slate-600 mt-2">Menyertakan agen, grosir, makelar, dan pedagang eceran sebelum tiba di tangan pemakai akhir.</p>
+                        </div>
+                    </div>
+                `
+            },
+            konsumsi: {
+                title: "3. Kegiatan Konsumsi (HOTS)",
+                color: "rose",
+                text: `
+                    <p class="text-lg leading-relaxed text-slate-700">
+                        <strong>Konsumsi</strong> adalah aktivitas menghabiskan atau mengurangi nilai kegunaan barang dan jasa secara berangsur-angsur atau sekaligus.
+                    </p>
+                    <div class="bg-white p-5 rounded-2xl border-l-4 border-rose-500 shadow-sm mt-4">
+                        <h4 class="font-bold text-rose-900 flex items-center gap-2"><i data-lucide="brain-circuit"></i> Prinsip Hidup Hemat & Skala Prioritas</h4>
+                        <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                            Di era modern, perilaku konsumtif sering kali memicu pembelian barang atas dasar <strong>keinginan emosional semata (Tersier)</strong> daripada <strong>kebutuhan primer</strong> yang menopang kehidupan sekolah/pribadi. Penyusunan skala prioritas yang sehat sangatlah krusial!
+                        </p>
+                    </div>
+                `
+            }
+        };
+
+        function switchMateriTab(tabKey) {
+            playSynthSound('click');
+            document.querySelectorAll('.materi-tab-btn').forEach(b => {
+                b.className = "materi-tab-btn ifp-btn py-3 px-2 md:px-4 rounded-xl font-bold text-center border-b-4 border-slate-300 bg-slate-100 text-slate-700 flex flex-col md:flex-row items-center justify-center gap-2";
+            });
+
+            const activeBtn = document.getElementById(`tab-${tabKey}`);
+            const data = materiData[tabKey];
+            
+            // Atur warna aktif sesuai tab
+            activeBtn.className = `materi-tab-btn ifp-btn py-3 px-2 md:px-4 rounded-xl font-bold text-center border-b-4 border-${data.color}-500 bg-${data.color}-100 text-${data.color}-900 flex flex-col md:flex-row items-center justify-center gap-2`;
+
+            const container = document.getElementById('materi-content');
+            container.innerHTML = `
+                <div class="space-y-4 animate-fade-in">
+                    <h3 class="text-2xl font-bold text-${data.color}-700">${data.title}</h3>
+                    ${data.text}
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+
+        // ================= LEVEL 1 LOGIC (PRODUKSI) =================
+        const level1Data = [
+            { id: 'l1-b', text: "Kulit Sapi Mentah", step: 1, color: "amber" },
+            { id: 'l1-a', text: "Lembaran Kulit Samakan", step: 2, color: "amber" },
+            { id: 'l1-d', text: "Pola & Desain Sepatu", step: 3, color: "amber" },
+            { id: 'l1-c', text: "Sepatu Jadi di Kotak", step: 4, color: "amber" }
+        ];
+
+        let level1UserOrder = [null, null, null, null];
+
+        function initLevel1() {
+            level1UserOrder = [null, null, null, null];
+            resetSlotsUI();
+
+            // Acak pilihan opsi kartu agar menantang
+            const shuffled = [...level1Data].sort(() => Math.random() - 0.5);
+            const container = document.getElementById('lvl1-options');
+            container.innerHTML = '';
+
+            shuffled.forEach(item => {
+                const card = document.createElement('div');
+                card.id = item.id;
+                card.className = "ifp-btn bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 rounded-2xl p-4 text-center font-bold text-amber-900 cursor-pointer shadow flex flex-col items-center justify-center min-h-[90px] transition-transform";
+                card.innerHTML = `<span class="text-base">${item.text}</span>`;
+                card.onclick = () => selectLevel1Card(item);
+                container.appendChild(card);
+            });
+        }
+
+        function resetSlotsUI() {
+            for (let i = 1; i <= 4; i++) {
+                const slot = document.getElementById(`slot-${i}`);
+                slot.className = "w-full text-center text-sm font-bold text-slate-400 italic";
+                slot.innerText = "Kosong";
+            }
+        }
+
+        function selectLevel1Card(item) {
+            playSynthSound('click');
+            // Cari slot kosong pertama
+            const emptyIdx = level1UserOrder.indexOf(null);
+            if (emptyIdx !== -1) {
+                level1UserOrder[emptyIdx] = item;
+                
+                // Update Slot UI
+                const slot = document.getElementById(`slot-${emptyIdx + 1}`);
+                slot.className = "w-full text-center text-base font-bold text-amber-800 bg-amber-200 py-2 rounded-xl border border-amber-400";
+                slot.innerText = item.text;
+
+                // Sembunyikan kartu dari daftar pilihan
+                const card = document.getElementById(item.id);
+                if (card) card.classList.add('invisible', 'pointer-events-none');
+            }
+        }
+
+        function resetLevel1() {
+            initLevel1();
+        }
+
+        function verifyLevel1() {
+            // Periksa apakah semua slot terisi
+            if (level1UserOrder.includes(null)) {
+                showModal("Langkah Belum Lengkap!", "Silakan isi keempat slot rantai nilai guna produksi sebelum verifikasi.", "error");
+                return;
+            }
+
+            // Periksa kecocokan urutan langkah
+            let allCorrect = true;
+            for (let i = 0; i < 4; i++) {
+                if (level1UserOrder[i].step !== (i + 1)) {
+                    allCorrect = false;
+                }
+            }
+
+            if (allCorrect) {
+                appState.levelProgress.level1 = true;
+                addScore(50);
+                showModal("Luar Biasa!", "Urutan rantai nilai guna kulit sapi sempurna! Nilai guna bentuk (form utility) berhasil ditingkatkan dari kulit kasar menjadi sepatu berkelas. Level 2 kini terbuka!", "success");
+                updateDashboardBadges();
+                showScreen('dashboard');
+            } else {
+                showModal("Urutan Masih Keliru", "Rantai produksi bermasalah! Proses tidak bisa dilewati secara serampangan. Silakan susun ulang dari langkah awal.", "error");
+                resetLevel1();
+            }
+        }
+
+
+        // ================= LEVEL 2 LOGIC (DISTRIBUSI) =================
+        const level2Scenarios = [
+            {
+                scenario: "Pabrik sepatu di Surabaya ingin mendistribusikan 5.000 pasang sepatu olahraga ke jaringan departement store ritel utama di DKI Jakarta dalam kurun waktu 48 jam ke depan.",
+                options: [
+                    {
+                        text: "A. Distribusi Tidak Langsung (Via Agen Logistik Kereta Api Kargo Cepat)",
+                        isCorrect: true,
+                        feedback: "Sangat Tepat! Jalur kereta kargo darat pulau Jawa sangat cepat, aman dari kemacetan, murah untuk muatan besar, dan tiba langsung di pusat distribusi Jakarta tepat waktu."
+                    },
+                    {
+                        text: "B. Distribusi Langsung (Sales Pabrik Naik Mobil Box Pribadi Bolak-balik)",
+                        isCorrect: false,
+                        feedback: "Kurang Efisien! Jarak Surabaya-Jakarta terlalu jauh dan volume mobil box kecil tidak mampu membawa 5.000 pasang sepatu sekaligus dalam 48 jam."
+                    },
+                    {
+                        text: "C. Distribusi Semi-Langsung (Sewa Pesawat Jet Khusus)",
+                        isCorrect: false,
+                        feedback: "Terlalu Boros! Tarif sewa kargo udara eksklusif akan melambungkan harga jual sepatu di pasaran secara tidak masuk akal."
+                    }
+                ]
+            }
+        ];
+
+        let selectedLvl2OptionIdx = null;
+
+        function initLevel2() {
+            selectedLvl2OptionIdx = null;
+            const scenario = level2Scenarios[0];
+            document.getElementById('distribution-scenario').innerText = `"${scenario.scenario}"`;
+
+            const container = document.getElementById('distribution-options');
+            container.innerHTML = '';
+
+            scenario.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.id = `l2-opt-${idx}`;
+                btn.className = "ifp-btn w-full bg-white border-3 border-slate-200 hover:border-blue-400 p-5 rounded-2xl text-left font-bold text-slate-700 transition-all flex justify-between items-center text-base";
+                btn.innerHTML = `
+                    <span>${opt.text}</span>
+                    <span class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0" id="l2-indicator-${idx}"></span>
+                `;
+                btn.onclick = () => selectLevel2Option(idx);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectLevel2Option(idx) {
+            playSynthSound('click');
+            selectedLvl2OptionIdx = idx;
+            
+            // Reset semua indikator & kelas
+            level2Scenarios[0].options.forEach((_, i) => {
+                const btn = document.getElementById(`l2-opt-${i}`);
+                const ind = document.getElementById(`l2-indicator-${i}`);
+                btn.className = "ifp-btn w-full bg-white border-3 border-slate-200 hover:border-blue-400 p-5 rounded-2xl text-left font-bold text-slate-700 transition-all flex justify-between items-center text-base";
+                ind.className = "w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0";
+                ind.innerHTML = '';
+            });
+
+            // Set yang terpilih
+            const activeBtn = document.getElementById(`l2-opt-${idx}`);
+            const activeInd = document.getElementById(`l2-indicator-${idx}`);
+            activeBtn.className = "ifp-btn w-full bg-blue-50 border-3 border-blue-500 p-5 rounded-2xl text-left font-bold text-blue-900 transition-all flex justify-between items-center text-base";
+            activeInd.className = "w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0 text-xs";
+            activeInd.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i>';
+            lucide.createIcons();
+        }
+
+        function verifyLevel2() {
+            if (selectedLvl2OptionIdx === null) {
+                showModal("Logistik Belum Ditentukan", "Silakan pilih salah satu strategi distribusi yang paling logis dan efisien!", "error");
+                return;
+            }
+
+            const chosen = level2Scenarios[0].options[selectedLvl2OptionIdx];
+            if (chosen.isCorrect) {
+                appState.levelProgress.level2 = true;
+                addScore(50);
+                showModal("Distribusi Berhasil!", chosen.feedback + " Level 3 (HOTS) kini telah terbuka!", "success");
+                updateDashboardBadges();
+                showScreen('dashboard');
+            } else {
+                showModal("Distribusi Gagal/Tidak Efisien", chosen.feedback, "error");
+            }
+        }
+
+
+        // ================= LEVEL 3 LOGIC (KONSUMSI - SMART BUDGETING) =================
+        const shoppingItems = [
+            { id: 's1', name: "Paket Buku & Alat Tulis Sekolah", price: 35000, type: "Primer (Wajib)", desc: "Menunjang belajar harian di kelas.", isRequired: true },
+            { id: 's2', name: "Susu UHT & Roti Bekal Sehat", price: 20000, type: "Sekunder (Penting)", desc: "Gizi harian konsentrasi sekolah.", isRequired: true },
+            { id: 's3', name: "Gantungan Kunci Robot Keren", price: 25000, type: "Tersier (Keinginan)", desc: "Hiasan lucu tas sekolah.", isRequired: false },
+            { id: 's4', name: "Kotak Pensil Robotik Canggih", price: 40000, type: "Tersier (Keinginan)", desc: "Kotak pensil mewah bersuara.", isRequired: false },
+            { id: 's5', name: "Kaus Kaki Hitam Cadangan", price: 15000, type: "Sekunder (Penting)", desc: "Mengganti kaus kaki yang basah.", isRequired: true },
+            { id: 's6', name: "Mainan Kartu Game Edukatif", price: 30000, type: "Tersier (Keinginan)", desc: "Hanya untuk bermain saat istirahat.", isRequired: false }
+        ];
+
+        let selectedItems = [];
+        const maxBudget = 100000;
+
+        function initLevel3() {
+            selectedItems = [];
+            updateShoppingBudgetUI();
+
+            const container = document.getElementById('shopping-items-container');
+            container.innerHTML = '';
+
+            shoppingItems.forEach(item => {
+                const card = document.createElement('div');
+                card.id = `shop-${item.id}`;
+                card.className = "ifp-btn bg-white border-2 border-slate-200 hover:border-rose-400 rounded-2xl p-4 shadow-sm flex justify-between items-center cursor-pointer transition-all";
+                card.onclick = () => toggleShoppingItem(item);
+                
+                const badgeColor = item.isRequired ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500';
+
+                card.innerHTML = `
+                    <div class="flex-1 pr-3">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeColor} mb-1">${item.type}</span>
+                        <h4 class="font-bold text-slate-800 text-base">${item.name}</h4>
+                        <p class="text-xs text-slate-400">${item.desc}</p>
+                    </div>
+                    <div class="text-right flex flex-col items-end gap-2">
+                        <span class="font-extrabold text-slate-900 text-base">Rp${item.price.toLocaleString('id-ID')}</span>
+                        <div class="w-8 h-8 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0" id="shop-check-${item.id}"></div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleShoppingItem(item) {
+            playSynthSound('click');
+            const idx = selectedItems.findIndex(i => i.id === item.id);
+            const card = document.getElementById(`shop-${item.id}`);
+            const check = document.getElementById(`shop-check-${item.id}`);
+
+            if (idx === -1) {
+                // Hitung potensi overbudget
+                const currentTotal = selectedItems.reduce((sum, i) => sum + i.price, 0);
+                if (currentTotal + item.price > maxBudget) {
+                    showModal("Anggaran Melampaui Batas!", `Total belanja jika ditambah item ini akan melebihi Rp100.000. Urungkan niat membeli barang sekunder/tersier yang kurang penting!`, "error");
+                    return;
+                }
+
+                selectedItems.push(item);
+                card.className = "ifp-btn bg-rose-50 border-2 border-rose-500 rounded-2xl p-4 shadow-md flex justify-between items-center cursor-pointer transition-all";
+                check.className = "w-8 h-8 rounded-full bg-rose-600 text-white flex items-center justify-center shrink-0";
+                check.innerHTML = '<i data-lucide="check" class="w-5 h-5"></i>';
+            } else {
+                selectedItems.splice(idx, 1);
+                card.className = "ifp-btn bg-white border-2 border-slate-200 hover:border-rose-400 rounded-2xl p-4 shadow-sm flex justify-between items-center cursor-pointer transition-all";
+                check.className = "w-8 h-8 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0";
+                check.innerHTML = '';
+            }
+            updateShoppingBudgetUI();
+            lucide.createIcons();
+        }
+
+        function updateShoppingBudgetUI() {
+            const totalExpense = selectedItems.reduce((sum, item) => sum + item.price, 0);
+            const remaining = maxBudget - totalExpense;
+
+            document.getElementById('current-expense').innerText = `Rp${totalExpense.toLocaleString('id-ID')}`;
+            document.getElementById('current-budget').innerText = `Rp${remaining.toLocaleString('id-ID')}`;
+        }
+
+        function resetLevel3() {
+            initLevel3();
+        }
+
+        function verifyLevel3() {
+            const totalExpense = selectedItems.reduce((sum, item) => sum + item.price, 0);
+            
+            // Evaluasi HOTS: Apakah semua yang wajib (isRequired) sudah dibeli?
+            const missingRequired = shoppingItems.filter(item => item.isRequired && !selectedItems.some(sel => sel.id === item.id));
+
+            if (missingRequired.length > 0) {
+                showModal(
+                    "Salah Prioritas! (Gagal)", 
+                    `Anda belum membeli Kebutuhan Utama: [${missingRequired.map(i => i.name).join(', ')}]. Konsumsi cerdas wajib memprioritaskan kebutuhan primer dan sekunder sebelum melirik mainan/keinginan!`, 
+                    "error"
+                );
+                return;
+            }
+
+            // Sukses
+            appState.levelProgress.level3 = true;
+            addScore(100);
+            showModal(
+                "Konsumen Bijak Berprestasi!", 
+                `Selamat! Anda sukses membelanjakan Rp${totalExpense.toLocaleString('id-ID')} dengan sangat bijak. Semua kebutuhan utama terpenuhi dan sisa anggaran tersimpan aman! Evaluasi Sumatif kini siap dikerjakan.`, 
+                "success"
+            );
+            updateDashboardBadges();
+            showScreen('dashboard');
+        }
+
+
+        // ================= KUIS ASESMEN SUMATIF =================
+        const assessmentQuiz = [
+            {
+                q: "1. Manakah dari pilihan berikut yang menggambarkan peningkatan 'Nilai Guna Tempat' (Place Utility)?",
+                options: [
+                    { text: "A. Pasir yang diambil dari dasar sungai dipindahkan ke kota untuk bahan bangunan pencakar langit.", isCorrect: true },
+                    { text: "B. Kulit sapi diolah pabrik pembuat sepatu menjadi barang pelindung kaki yang mahal.", isCorrect: false },
+                    { text: "C. Menjual jas hujan tebal saat badai di musim hujan.", isCorrect: false },
+                    { text: "D. Membeli pakaian seragam sekolah baru saat semester baru.", isCorrect: false }
+                ]
+            },
+            {
+                q: "2. Suatu pabrik kertas mempekerjakan ratusan warga lokal, memanfaatkan mesin canggih impor, serta didirikan di lahan subur dekat sumber air hutan industri. Faktor produksi yang tidak disebutkan secara eksplisit pada pernyataan tersebut adalah...",
+                options: [
+                    { text: "A. Tenaga Kerja", isCorrect: false },
+                    { text: "B. Sumber Daya Alam / Tanah", isCorrect: false },
+                    { text: "C. Faktor Kewirausahaan / Keahlian Manajemen", isCorrect: true },
+                    { text: "D. Modal Fisik / Mesin", isCorrect: false }
+                ]
+            },
+            {
+                q: "3. Apa perbedaan esensial dari pola distribusi langsung dengan pola distribusi semi-langsung?",
+                options: [
+                    { text: "A. Distribusi langsung melibatkan makelar perantara pihak ketiga.", isCorrect: false },
+                    { text: "B. Distribusi semi-langsung mengandalkan gerai/toko eksklusif milik produsen itu sendiri.", isCorrect: true },
+                    { text: "C. Distribusi langsung membutuhkan rute kereta kargo jarak jauh.", isCorrect: false },
+                    { text: "D. Distribusi semi-langsung tidak mengumpulkan keuntungan komersial.", isCorrect: false }
+                ]
+            },
+            {
+                q: "4. (HOTS) Budi memiliki tabungan Rp150.000. Sepatu sekolah lamanya telah sobek di bagian telapak, sementara di saat bersamaan ia ingin membeli mainan konsol video game model terbaru yang sedang viral seharga Rp120.000. Tindakan bijak yang sesuai dengan prinsip skala prioritas konsumsi adalah...",
+                options: [
+                    { text: "A. Menggunakan Rp120.000 untuk membeli konsol game viral karena mumpung diskon.", isCorrect: false },
+                    { text: "B. Membeli sepatu sekolah baru pengganti yang rusak terlebih dahulu untuk menjaga keselamatan belajar.", isCorrect: true },
+                    { text: "C. Menunda membeli keduanya dan membiarkan tabungan mengendap tanpa guna.", isCorrect: false },
+                    { text: "D. Meminjam uang ekstra ke teman agar bisa membeli mainan game dan sepatu sekaligus.", isCorrect: false }
+                ]
+            }
+        ];
+
+        let userAssessmentAnswers = {};
+
+        function initAssessmentQuiz() {
+            userAssessmentAnswers = {};
+            const container = document.getElementById('assessment-quiz-container');
+            container.innerHTML = '';
+
+            assessmentQuiz.forEach((quiz, qIdx) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = "bg-slate-50 p-6 rounded-2xl border border-slate-200";
+                
+                let optionsHtml = '';
+                quiz.options.forEach((opt, optIdx) => {
+                    optionsHtml += `
+                        <button id="q-${qIdx}-opt-${optIdx}" onclick="selectQuizAnswer(${qIdx}, ${optIdx})" class="ifp-btn w-full bg-white border-2 border-slate-200 hover:border-emerald-500 rounded-xl p-4 text-left font-semibold text-slate-700 text-sm md:text-base flex justify-between items-center transition-all">
+                            <span>${opt.text}</span>
+                            <span class="w-5 h-5 rounded-full border-2 border-slate-300 shrink-0" id="q-${qIdx}-indicator-${optIdx}"></span>
+                        </button>
+                    `;
+                });
+
+                itemDiv.innerHTML = `
+                    <h3 class="font-bold text-slate-800 text-lg mb-4">${quiz.q}</h3>
+                    <div class="space-y-2">
+                        ${optionsHtml}
+                    </div>
+                `;
+                container.appendChild(itemDiv);
+            });
+        }
+
+        function selectQuizAnswer(qIdx, optIdx) {
+            playSynthSound('click');
+            userAssessmentAnswers[qIdx] = optIdx;
+
+            // Reset indikator pertanyaan ini
+            assessmentQuiz[qIdx].options.forEach((_, idx) => {
+                const btn = document.getElementById(`q-${qIdx}-opt-${idx}`);
+                const ind = document.getElementById(`q-${qIdx}-indicator-${idx}`);
+                btn.className = "ifp-btn w-full bg-white border-2 border-slate-200 hover:border-emerald-500 rounded-xl p-4 text-left font-semibold text-slate-700 text-sm md:text-base flex justify-between items-center transition-all";
+                ind.className = "w-5 h-5 rounded-full border-2 border-slate-300 shrink-0";
+            });
+
+            // Set yang dipilih
+            const activeBtn = document.getElementById(`q-${qIdx}-opt-${optIdx}`);
+            const activeInd = document.getElementById(`q-${qIdx}-indicator-${optIdx}`);
+            activeBtn.className = "ifp-btn w-full bg-emerald-50 border-2 border-emerald-600 rounded-xl p-4 text-left font-semibold text-emerald-900 text-sm md:text-base flex justify-between items-center transition-all";
+            activeInd.className = "w-5 h-5 rounded-full bg-emerald-600 shrink-0";
+        }
+
+        let calculatedFinalScore = 0;
+
+        function gradeAssessment() {
+            const studentName = document.getElementById('student-name').value.trim();
+            const studentClass = document.getElementById('student-class').value.trim();
+
+            if (!studentName || !studentClass) {
+                showModal("Lengkapi Identitas", "Silakan isi Nama Siswa/Kelompok dan Kelas terlebih dahulu demi validasi pencetakan nilai sumatif!", "error");
+                return;
+            }
+
+            // Periksa apakah semua soal sudah dijawab
+            const totalQuestions = assessmentQuiz.length;
+            const answeredCount = Object.keys(userAssessmentAnswers).length;
+
+            if (answeredCount < totalQuestions) {
+                showModal("Soal Belum Lengkap", `Anda baru menjawab ${answeredCount} dari ${totalQuestions} soal kuis. Silakan lengkapi semua jawaban!`, "error");
+                return;
+            }
+
+            // Hitung skor kelulusan
+            let correctCount = 0;
+            assessmentQuiz.forEach((quiz, qIdx) => {
+                const chosenOptIdx = userAssessmentAnswers[qIdx];
+                if (quiz.options[chosenOptIdx].isCorrect) {
+                    correctCount++;
+                }
+            });
+
+            calculatedFinalScore = Math.round((correctCount / totalQuestions) * 100);
+
+            // Tampilkan kartu hasil belajar
+            document.getElementById('final-score-display').innerText = `SKOR: ${calculatedFinalScore} / 100`;
+            document.getElementById('result-report-card').classList.remove('hidden');
+
+            if (calculatedFinalScore >= 75) {
+                showModal("Lulus Kriteria!", `Selamat kepada ${studentName}! Anda lulus evaluasi dengan skor gemilang ${calculatedFinalScore}/100. Cetak dokumen ini sebagai bukti pencapaian.`, "success");
+            } else {
+                showModal("Belum Mencapai Kriteria KKTP", `Skor Anda: ${calculatedFinalScore}/100. Disarankan untuk membaca ensiklopedia kembali dan mencoba lagi untuk meraih skor di atas 75.`, "error");
+            }
+        }
+
+        function printReportCard() {
+            playSynthSound('click');
+            const name = document.getElementById('student-name').value || "Siswa Teladan";
+            const klass = document.getElementById('student-class').value || "VII";
+            
+            // Membuat window cetak kustom yang bersih
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Laporan Hasil Evaluasi Belajar IPS Kelas 7</title>
+                    <style>
+                        body { font-family: 'Courier New', monospace; padding: 40px; color: #333; line-height: 1.6; }
+                        .header { border-bottom: 5px double #333; text-align: center; padding-bottom: 20px; }
+                        .meta { margin: 30px 0; }
+                        .meta table { width: 100%; border-collapse: collapse; }
+                        .meta td { padding: 8px 0; font-size: 16px; }
+                        .score-box { border: 4px solid #333; padding: 20px; text-align: center; font-size: 32px; font-weight: bold; margin: 40px 0; }
+                        .footer { margin-top: 80px; text-align: right; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h2>LAPORAN HASIL EVALUASI SUMATIF</h2>
+                        <h3>TOPIK: JENIS-JENIS KEGIATAN EKONOMI (IPS KELAS VII)</h3>
+                    </div>
+                    <div class="meta">
+                        <table>
+                            <tr><td style="width: 200px;"><strong>NAMA SISWA/KLP:</strong></td><td>${name}</td></tr>
+                            <tr><td><strong>KELAS / NO:</strong></td><td>${klass}</td></tr>
+                            <tr><td><strong>TANGGAL UJI:</strong></td><td>${new Date().toLocaleDateString('id-ID')}</td></tr>
+                        </table>
+                    </div>
+                    <div class="score-box">
+                        NILAI AKHIR: ${calculatedFinalScore} / 100
+                    </div>
+                    <p><em>*Kriteria Ketercapaian Tujuan Pembelajaran (KKTP) minimal adalah 75.</em></p>
+                    <div class="footer">
+                        <p>Mengetahui,</p>
+                        <br><br><br>
+                        <p>__________________________<br>Guru Mata Pelajaran IPS</p>
+                    </div>
+                    <script>
+                        window.onload = function() {
+                            window.print();
+                        }
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+
+        // ================= LEVELING ENGINE (PROGRESS GLOBAL) =================
+        function startLevel(lvl) {
+            if (lvl === 2 && !appState.levelProgress.level1) {
+                showModal("Langkah Terkunci", "Selesaikan Misi Produksi (Level 1) terlebih dahulu untuk mengamankan stok barang!", "error");
+                return;
+            }
+            if (lvl === 3 && !appState.levelProgress.level2) {
+                showModal("Langkah Terkunci", "Selesaikan Misi Distribusi (Level 2) agar barang logistik tiba di toko ritel tujuan!", "error");
+                return;
+            }
+
+            if (lvl === 1) {
+                initLevel1();
+                showScreen('level1');
+            } else if (lvl === 2) {
+                initLevel2();
+                showScreen('level2');
+            } else if (lvl === 3) {
+                initLevel3();
+                showScreen('level3');
+            }
+        }
+
+        function updateDashboardBadges() {
+            // Level 1
+            const badge1 = document.getElementById('badge-lvl1');
+            if (appState.levelProgress.level1) {
+                badge1.className = "inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full uppercase";
+                badge1.innerText = "Selesai (Lulus)";
+            } else {
+                badge1.className = "inline-block bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1.5 rounded-full uppercase animate-pulse";
+                badge1.innerText = "Siap Dimainkan";
+            }
+
+            // Level 2
+            const badge2 = document.getElementById('badge-lvl2');
+            const btn2 = document.getElementById('btn-lvl2');
+            if (appState.levelProgress.level2) {
+                badge2.className = "inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full uppercase";
+                badge2.innerText = "Selesai (Lulus)";
+            } else if (appState.levelProgress.level1) {
+                badge2.className = "inline-block bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1.5 rounded-full uppercase animate-pulse";
+                badge2.innerText = "Siap Dimainkan";
+                btn2.classList.remove('opacity-60');
+            } else {
+                btn2.classList.add('opacity-60');
+            }
+
+            // Level 3
+            const badge3 = document.getElementById('badge-lvl3');
+            const btn3 = document.getElementById('btn-lvl3');
+            if (appState.levelProgress.level3) {
+                badge3.className = "inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full uppercase";
+                badge3.innerText = "Selesai (Lulus)";
+            } else if (appState.levelProgress.level2) {
+                badge3.className = "inline-block bg-rose-100 text-rose-800 text-xs font-bold px-3 py-1.5 rounded-full uppercase animate-pulse";
+                badge3.innerText = "Siap Dimainkan";
+                btn3.classList.remove('opacity-60');
+            } else {
+                btn3.classList.add('opacity-60');
+            }
+        }
+
+        function addScore(pts) {
+            appState.score += pts;
+            document.getElementById('global-score').innerText = appState.score;
+        }
+
+        // --- INTI ALIRAN LOAD PERTAMA ---
+        window.onload = function() {
+            lucide.createIcons();
+            updateDashboardBadges();
+            initAssessmentQuiz();
+            
+            // Sapaan hangat di awal interaksi papan digital
+            setTimeout(() => {
+                showModal("Selamat Datang Agen IPS!", "Ketuk salah satu misi petualangan atau buka Ensiklopedia untuk memulai pembelajaran interaktif.", "info");
+            }, 800);
+        };
+    </script>
+</body>
+</html>
